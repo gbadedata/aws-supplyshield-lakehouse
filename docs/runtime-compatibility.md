@@ -9,7 +9,7 @@ The corresponding principal processing versions are:
 - Apache Spark 3.5.6
 - Apache Iceberg 1.10.0
 - Java 17-compatible cloud runtime
-- Python version supplied by AWS Glue 5.1
+- Python 3.11
 
 ## Local runtime strategy
 
