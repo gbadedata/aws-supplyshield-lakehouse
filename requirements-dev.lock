@@ -14,5 +14,6 @@ pydantic_core==2.46.4
 pytest-cov==7.1.0
 pytest==9.1.1
 ruff==0.15.22
+types-PyYAML==6.0.12.20260518
 typing-inspection==0.4.2
 typing_extensions==4.16.0

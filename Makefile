@@ -5,8 +5,9 @@ PIP := .venv/bin/pip
 PYTEST := .venv/bin/pytest
 RUFF := .venv/bin/ruff
 MYPY := .venv/bin/mypy
+CONTRACT_DIR ?= quality/contracts
 
-.PHONY: help install format lint typecheck test check clean
+.PHONY: help install format lint typecheck contracts test check clean
 
 help:
 >@printf '%s\n' \
@@ -14,8 +15,9 @@ help:
 >  'make format     Format Python source and tests' \
 >  'make lint       Run Ruff linting' \
 >  'make typecheck  Run strict mypy checks' \
+>  'make contracts  Validate all YAML data contracts' \
 >  'make test       Run pytest with coverage' \
->  'make check      Run formatting, linting, typing and tests' \
+>  'make check      Run all local quality gates' \
 >  'make clean      Remove generated local artefacts'
 
 install:
@@ -34,10 +36,13 @@ lint:
 typecheck:
 >$(MYPY) src
 
+contracts:
+>$(PYTHON) -m supplyshield.validation.contracts $(CONTRACT_DIR)
+
 test:
 >$(PYTEST)
 
-check: lint typecheck test
+check: lint typecheck contracts test
 
 clean:
 >rm -rf \

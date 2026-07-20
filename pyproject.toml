@@ -23,6 +23,7 @@ dev = [
   "pytest>=9,<10",
   "pytest-cov>=6,<8",
   "ruff>=0.12,<1",
+  "types-PyYAML>=6.0.12,<7",
 ]
 
 [tool.setuptools.packages.find]
