@@ -224,3 +224,66 @@ def test_cli_returns_failure_for_missing_directory(
 
     assert exit_code == 1
     assert "Contract validation failed" in output.err
+
+
+def test_repository_contracts_contain_required_business_fields() -> None:
+    """Contracts must include fields required by the approved data model."""
+    contracts = load_contracts(CONTRACT_DIRECTORY)
+
+    expected_fields = {
+        "orders": {
+            "order_id",
+            "customer_id",
+            "order_status",
+            "order_timestamp",
+            "currency",
+            "updated_at",
+        },
+        "order_lines": {
+            "order_id",
+            "order_line_id",
+            "product_id",
+            "ordered_quantity",
+            "unit_price",
+            "discount_amount",
+            "tax_amount",
+            "updated_at",
+        },
+        "inventory": {
+            "warehouse_id",
+            "product_id",
+            "snapshot_timestamp",
+            "quantity_on_hand",
+            "quantity_reserved",
+            "quantity_damaged",
+        },
+        "products": {
+            "product_id",
+            "product_name",
+            "category",
+            "brand",
+            "standard_price",
+            "currency",
+            "product_status",
+            "updated_at",
+        },
+        "supplier_shipments": {
+            "shipment_id",
+            "shipment_line_id",
+            "supplier_id",
+            "product_id",
+            "shipped_quantity",
+            "received_quantity",
+            "expected_delivery_timestamp",
+            "actual_delivery_timestamp",
+            "updated_at",
+        },
+    }
+
+    for contract_name, required_fields in expected_fields.items():
+        actual_fields = set(contracts[contract_name].fields)
+
+        assert required_fields.issubset(actual_fields), (
+            f"{contract_name} is missing required business fields: "
+            f"{sorted(required_fields - actual_fields)}"
+        )

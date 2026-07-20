@@ -36,6 +36,11 @@ fields:
     nullable: false
     timezone: UTC
 
+  currency:
+    type: string
+    nullable: false
+    pattern: "^[A-Z]{3}$"
+
   updated_at:
     type: timestamp
     nullable: false
