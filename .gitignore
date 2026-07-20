@@ -46,3 +46,6 @@ derby.log
 .idea/
 .DS_Store
 Thumbs.db
+
+# Generated Python package metadata
+*.egg-info/
