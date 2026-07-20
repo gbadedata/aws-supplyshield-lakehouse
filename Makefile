@@ -7,18 +7,50 @@ RUFF := .venv/bin/ruff
 MYPY := .venv/bin/mypy
 CONTRACT_DIR ?= quality/contracts
 
-.PHONY: help install format lint typecheck contracts test check clean
+DOCKER_COMPOSE := docker compose
+POSTGRES_SERVICE := orders-db
+POSTGRES_DB ?= supplyshield_orders
+POSTGRES_USER ?= supplyshield
+
+.PHONY: \
+  help \
+  install \
+  format \
+  lint \
+  typecheck \
+  contracts \
+  test \
+  check \
+  clean \
+  source-config \
+  source-up \
+  source-down \
+  source-reset \
+  source-logs \
+  source-psql \
+  source-smoke \
+  source-mutate \
+  source-incremental-smoke
 
 help:
 >@printf '%s\n' \
->  'make install    Create the virtual environment and install dependencies' \
->  'make format     Format Python source and tests' \
->  'make lint       Run Ruff linting' \
->  'make typecheck  Run strict mypy checks' \
->  'make contracts  Validate all YAML data contracts' \
->  'make test       Run pytest with coverage' \
->  'make check      Run all local quality gates' \
->  'make clean      Remove generated local artefacts'
+>  'make install                   Install local dependencies' \
+>  'make format                    Format Python source and tests' \
+>  'make lint                      Run Ruff linting' \
+>  'make typecheck                 Run strict mypy checks' \
+>  'make contracts                 Validate YAML contracts' \
+>  'make test                      Run pytest with coverage' \
+>  'make check                     Run all local quality gates' \
+>  'make source-config             Validate Docker Compose' \
+>  'make source-up                 Start the PostgreSQL source' \
+>  'make source-down               Stop local containers' \
+>  'make source-reset              Recreate the source database' \
+>  'make source-smoke              Validate baseline source data' \
+>  'make source-mutate             Apply incremental changes' \
+>  'make source-incremental-smoke  Validate incremental state' \
+>  'make source-psql               Open a PostgreSQL shell' \
+>  'make source-logs               Show PostgreSQL logs' \
+>  'make clean                     Remove generated artefacts'
 
 install:
 >python3 -m venv .venv
@@ -43,6 +75,50 @@ test:
 >$(PYTEST)
 
 check: lint typecheck contracts test
+
+source-config:
+>$(DOCKER_COMPOSE) config --quiet
+
+source-up:
+>$(DOCKER_COMPOSE) up -d --wait $(POSTGRES_SERVICE)
+
+source-down:
+>$(DOCKER_COMPOSE) down --remove-orphans
+
+source-reset:
+>$(DOCKER_COMPOSE) down -v --remove-orphans
+>$(DOCKER_COMPOSE) up -d --wait $(POSTGRES_SERVICE)
+
+source-logs:
+>$(DOCKER_COMPOSE) logs --tail=100 $(POSTGRES_SERVICE)
+
+source-psql:
+>$(DOCKER_COMPOSE) exec $(POSTGRES_SERVICE) \
+>  psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
+
+source-smoke:
+>$(DOCKER_COMPOSE) exec -T $(POSTGRES_SERVICE) \
+>  psql \
+>  -v ON_ERROR_STOP=1 \
+>  -U $(POSTGRES_USER) \
+>  -d $(POSTGRES_DB) \
+>  -f /workspace/source-db/queries/baseline_smoke.sql
+
+source-mutate:
+>$(DOCKER_COMPOSE) exec -T $(POSTGRES_SERVICE) \
+>  psql \
+>  -v ON_ERROR_STOP=1 \
+>  -U $(POSTGRES_USER) \
+>  -d $(POSTGRES_DB) \
+>  -f /workspace/source-db/mutations/001_incremental_changes.sql
+
+source-incremental-smoke:
+>$(DOCKER_COMPOSE) exec -T $(POSTGRES_SERVICE) \
+>  psql \
+>  -v ON_ERROR_STOP=1 \
+>  -U $(POSTGRES_USER) \
+>  -d $(POSTGRES_DB) \
+>  -f /workspace/source-db/queries/incremental_smoke.sql
 
 clean:
 >rm -rf \
