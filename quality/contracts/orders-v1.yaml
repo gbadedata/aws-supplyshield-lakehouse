@@ -1,0 +1,57 @@
+contract:
+  name: orders
+  version: 1
+  owner: commerce-platform
+  compatibility: backward
+
+source:
+  type: postgresql
+  extraction_mode: incremental
+  watermark_column: updated_at
+
+primary_key:
+  - order_id
+
+fields:
+  order_id:
+    type: string
+    nullable: false
+
+  customer_id:
+    type: string
+    nullable: false
+
+  order_status:
+    type: string
+    nullable: false
+    allowed_values:
+      - pending
+      - confirmed
+      - fulfilled
+      - cancelled
+      - refunded
+
+  order_timestamp:
+    type: timestamp
+    nullable: false
+    timezone: UTC
+
+  updated_at:
+    type: timestamp
+    nullable: false
+    timezone: UTC
+
+quality_rules:
+  freshness_minutes: 60
+  maximum_duplicate_rate: 0.001
+  minimum_completeness: 0.995
+
+schema_evolution:
+  allow:
+    - optional_nullable_column_addition
+
+  reject:
+    - required_column_removal
+    - incompatible_type_change
+    - primary_key_change
+    - required_column_addition
