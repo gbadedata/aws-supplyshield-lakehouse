@@ -30,7 +30,12 @@ POSTGRES_USER ?= supplyshield
   source-psql \
   source-smoke \
   source-mutate \
-  source-incremental-smoke
+  source-incremental-smoke \
+  extract-reset \
+  extract-orders \
+  extract-order-lines \
+  extract-all \
+  extract-show
 
 help:
 >@printf '%s\n' \
@@ -48,6 +53,11 @@ help:
 >  'make source-smoke              Validate baseline source data' \
 >  'make source-mutate             Apply incremental changes' \
 >  'make source-incremental-smoke  Validate incremental state' \
+>  'make extract-reset             Remove local raw data and state' \
+>  'make extract-orders            Extract changed orders' \
+>  'make extract-order-lines       Extract changed order lines' \
+>  'make extract-all               Extract both PostgreSQL datasets' \
+>  'make extract-show              List raw extraction artefacts' \
 >  'make source-psql               Open a PostgreSQL shell' \
 >  'make source-logs               Show PostgreSQL logs' \
 >  'make clean                     Remove generated artefacts'
@@ -58,8 +68,8 @@ install:
 >$(PIP) install -e '.[dev]'
 
 format:
->$(RUFF) format src tests
 >$(RUFF) check --fix src tests
+>$(RUFF) format src tests
 
 lint:
 >$(RUFF) format --check src tests
@@ -119,6 +129,23 @@ source-incremental-smoke:
 >  -U $(POSTGRES_USER) \
 >  -d $(POSTGRES_DB) \
 >  -f /workspace/source-db/queries/incremental_smoke.sql
+
+extract-reset:
+>rm -rf tmp/raw tmp/state
+
+extract-orders:
+>$(PYTHON) -m supplyshield.ingestion.cli --dataset orders
+
+extract-order-lines:
+>$(PYTHON) -m supplyshield.ingestion.cli --dataset order_lines
+
+extract-all:
+>$(PYTHON) -m supplyshield.ingestion.cli --dataset all
+
+extract-show:
+>@find tmp/raw -type f -print 2>/dev/null | sort || true
+>@printf '\n=== State ===\n'
+>@cat tmp/state/postgres-watermarks.json 2>/dev/null || true
 
 clean:
 >rm -rf \
