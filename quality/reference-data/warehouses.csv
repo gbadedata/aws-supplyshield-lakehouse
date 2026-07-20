@@ -1,0 +1,4 @@
+warehouse_id,warehouse_name,region,country_code,timezone,active
+WH-LON-001,London Distribution Centre,London,GB,Europe/London,true
+WH-MAN-001,Manchester Distribution Centre,North West,GB,Europe/London,true
+WH-BHM-001,Birmingham Distribution Centre,West Midlands,GB,Europe/London,true

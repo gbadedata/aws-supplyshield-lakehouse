@@ -1,0 +1,72 @@
+contract:
+  name: inventory
+  version: 1
+  owner: warehouse-operations
+  compatibility: backward
+
+source:
+  type: object_storage_file
+  accepted_formats:
+    - csv
+    - json
+  delivery_mode: snapshot
+
+primary_key:
+  - warehouse_id
+  - product_id
+  - snapshot_timestamp
+
+fields:
+  warehouse_id:
+    type: string
+    nullable: false
+
+  product_id:
+    type: string
+    nullable: false
+
+  snapshot_timestamp:
+    type: timestamp
+    nullable: false
+    timezone: UTC
+
+  quantity_on_hand:
+    type: integer
+    nullable: false
+    minimum: 0
+
+  quantity_reserved:
+    type: integer
+    nullable: false
+    minimum: 0
+
+  quantity_damaged:
+    type: integer
+    nullable: false
+    minimum: 0
+
+quality_rules:
+  freshness_minutes: 120
+  maximum_duplicate_rate: 0.001
+  minimum_completeness: 0.995
+
+business_rules:
+  - name: reserved_not_above_on_hand
+    expression: quantity_reserved <= quantity_on_hand
+
+  - name: damaged_not_above_on_hand
+    expression: quantity_damaged <= quantity_on_hand
+
+derived_fields:
+  quantity_available:
+    expression: quantity_on_hand - quantity_reserved - quantity_damaged
+    minimum: 0
+
+schema_evolution:
+  allow:
+    - optional_nullable_column_addition
+
+  reject:
+    - required_column_removal
+    - incompatible_type_change
+    - primary_key_change

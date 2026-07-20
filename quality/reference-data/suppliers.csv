@@ -1,0 +1,4 @@
+supplier_id,supplier_name,supplier_tier,country_code,active
+SUP-001,Northstar Consumer Goods,strategic,GB,true
+SUP-002,Continental Home Products,standard,DE,true
+SUP-003,Atlantic Retail Supply,standard,US,true

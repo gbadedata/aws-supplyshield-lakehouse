@@ -1,0 +1,80 @@
+contract:
+  name: supplier_shipments
+  version: 1
+  owner: procurement
+  compatibility: backward
+
+source:
+  type: object_storage_file
+  accepted_formats:
+    - parquet
+  delivery_mode: incremental
+
+primary_key:
+  - shipment_id
+  - shipment_line_id
+
+fields:
+  shipment_id:
+    type: string
+    nullable: false
+
+  shipment_line_id:
+    type: string
+    nullable: false
+
+  supplier_id:
+    type: string
+    nullable: false
+
+  product_id:
+    type: string
+    nullable: false
+
+  shipped_quantity:
+    type: integer
+    nullable: false
+    minimum: 1
+
+  received_quantity:
+    type: integer
+    nullable: true
+    minimum: 0
+
+  expected_delivery_timestamp:
+    type: timestamp
+    nullable: false
+    timezone: UTC
+
+  actual_delivery_timestamp:
+    type: timestamp
+    nullable: true
+    timezone: UTC
+
+  updated_at:
+    type: timestamp
+    nullable: false
+    timezone: UTC
+
+quality_rules:
+  freshness_minutes: 1440
+  maximum_duplicate_rate: 0.001
+  minimum_completeness: 0.99
+
+business_rules:
+  - name: received_not_above_shipped
+    expression: received_quantity <= shipped_quantity
+
+derived_fields:
+  short_quantity:
+    expression: shipped_quantity - coalesce(received_quantity, 0)
+    minimum: 0
+
+schema_evolution:
+  allow:
+    - optional_nullable_column_addition
+
+  reject:
+    - required_column_removal
+    - incompatible_type_change
+    - primary_key_change

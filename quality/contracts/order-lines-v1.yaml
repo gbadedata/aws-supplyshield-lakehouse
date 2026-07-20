@@ -1,0 +1,73 @@
+contract:
+  name: order_lines
+  version: 1
+  owner: commerce-platform
+  compatibility: backward
+
+source:
+  type: postgresql
+  extraction_mode: incremental
+  watermark_column: updated_at
+
+primary_key:
+  - order_id
+  - order_line_id
+
+fields:
+  order_id:
+    type: string
+    nullable: false
+
+  order_line_id:
+    type: string
+    nullable: false
+
+  product_id:
+    type: string
+    nullable: false
+
+  ordered_quantity:
+    type: integer
+    nullable: false
+    minimum: 1
+
+  unit_price:
+    type: decimal
+    precision: 18
+    scale: 2
+    nullable: false
+    minimum: 0
+
+  discount_amount:
+    type: decimal
+    precision: 18
+    scale: 2
+    nullable: false
+    minimum: 0
+
+  tax_amount:
+    type: decimal
+    precision: 18
+    scale: 2
+    nullable: false
+    minimum: 0
+
+  updated_at:
+    type: timestamp
+    nullable: false
+    timezone: UTC
+
+quality_rules:
+  freshness_minutes: 60
+  maximum_duplicate_rate: 0.001
+  minimum_completeness: 0.995
+  require_parent_order: true
+
+schema_evolution:
+  allow:
+    - optional_nullable_column_addition
+
+  reject:
+    - required_column_removal
+    - incompatible_type_change
+    - primary_key_change

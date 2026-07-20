@@ -1,0 +1,80 @@
+contract:
+  name: products
+  version: 1
+  owner: product-management
+  compatibility: backward
+
+source:
+  type: rest_api
+  extraction_mode: incremental
+  watermark_column: updated_at
+
+primary_key:
+  - product_id
+
+fields:
+  product_id:
+    type: string
+    nullable: false
+
+  product_name:
+    type: string
+    nullable: false
+    minimum_length: 1
+    maximum_length: 250
+
+  category:
+    type: string
+    nullable: false
+
+  brand:
+    type: string
+    nullable: true
+
+  standard_price:
+    type: decimal
+    precision: 18
+    scale: 2
+    nullable: false
+    minimum: 0
+
+  currency:
+    type: string
+    nullable: false
+    pattern: "^[A-Z]{3}$"
+
+  product_status:
+    type: string
+    nullable: false
+    allowed_values:
+      - active
+      - discontinued
+      - suspended
+
+  updated_at:
+    type: timestamp
+    nullable: false
+    timezone: UTC
+
+quality_rules:
+  freshness_minutes: 1440
+  maximum_duplicate_rate: 0
+  minimum_completeness: 0.995
+
+slowly_changing_dimension:
+  type: 2
+  tracked_fields:
+    - product_name
+    - category
+    - brand
+    - standard_price
+    - product_status
+
+schema_evolution:
+  allow:
+    - optional_nullable_column_addition
+
+  reject:
+    - required_column_removal
+    - incompatible_type_change
+    - primary_key_change
