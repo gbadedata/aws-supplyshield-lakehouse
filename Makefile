@@ -36,7 +36,8 @@ POSTGRES_USER ?= supplyshield
   extract-orders \
   extract-order-lines \
   extract-all \
-  extract-show
+  extract-show \
+  quality-batch
 
 help:
 >@printf '%s\n' \
@@ -60,6 +61,7 @@ help:
 >  'make extract-order-lines       Extract changed order lines' \
 >  'make extract-all               Extract both PostgreSQL datasets' \
 >  'make extract-show              List raw extraction artefacts' \
+>  'make quality-batch             Verify and validate one raw batch' \
 >  'make source-psql               Open a PostgreSQL shell' \
 >  'make source-logs               Show PostgreSQL logs' \
 >  'make clean                     Remove generated artefacts'
@@ -151,6 +153,10 @@ extract-show:
 >@find tmp/raw -type f -print 2>/dev/null | sort || true
 >@printf '\n=== State ===\n'
 >@cat tmp/state/postgres-watermarks.json 2>/dev/null || true
+
+quality-batch:
+>test -n "$(ARTIFACT_PATH)" || { echo "ARTIFACT_PATH is required" >&2; exit 1; }
+>$(PYTHON) -m supplyshield.quality.cli --artifact-path "$(ARTIFACT_PATH)" --contracts-directory "$${CONTRACTS_DIRECTORY:-quality/contracts}" --output-root "$${QUALITY_OUTPUT_ROOT:-.local/quality}" $(if $(strip $(OBSERVED_AT)),--observed-at "$(OBSERVED_AT)",)
 
 clean:
 >rm -rf \

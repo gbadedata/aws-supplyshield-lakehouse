@@ -95,3 +95,26 @@ The current implementation does not yet provide:
 
 The local filesystem publisher is a proof of deterministic publication, not a
 claim that filesystem rename behaviour applies directly to Amazon S3.
+
+## Executable quality gate
+
+An existing immutable raw batch can be verified and validated with:
+
+```bash
+make quality-batch \
+  ARTIFACT_PATH=.local/raw/source=postgresql/dataset=orders/batch_id=<id>
+```
+
+Optional variables:
+
+- `OBSERVED_AT`: timezone-aware observation timestamp
+- `CONTRACTS_DIRECTORY`: contract-directory override
+- `QUALITY_OUTPUT_ROOT`: quality-publication directory override
+
+Exit codes:
+
+- `0`: quality gate passed
+- `1`: raw artifact verification or publication failed
+- `2`: validation completed, but the quality gate failed
+
+Exit codes `1` and `2` must stop downstream promotion.
