@@ -21,6 +21,7 @@ POSTGRES_USER ?= supplyshield
   contracts \
   test \
   check \
+  integration-postgres \
   clean \
   source-config \
   source-up \
@@ -45,7 +46,8 @@ help:
 >  'make typecheck                 Run strict mypy checks' \
 >  'make contracts                 Validate YAML contracts' \
 >  'make test                      Run pytest with coverage' \
->  'make check                     Run all local quality gates' \
+>  'make check                     Run unit quality gates' \
+>  'make integration-postgres      Run PostgreSQL integration suite' \
 >  'make source-config             Validate Docker Compose' \
 >  'make source-up                 Start the PostgreSQL source' \
 >  'make source-down               Stop local containers' \
@@ -82,9 +84,12 @@ contracts:
 >$(PYTHON) -m supplyshield.validation.contracts $(CONTRACT_DIR)
 
 test:
->$(PYTEST)
+>$(PYTEST) -m "not integration and not e2e and not performance"
 
 check: lint typecheck contracts test
+
+integration-postgres:
+>./scripts/run_postgres_integration.sh
 
 source-config:
 >$(DOCKER_COMPOSE) config --quiet
