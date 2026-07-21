@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from supplyshield.reconciliation.quality_loader import (
     QualityArtifactVerificationError,
     QualityInputNotPassedError,
