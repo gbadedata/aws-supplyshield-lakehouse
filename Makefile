@@ -37,7 +37,8 @@ POSTGRES_USER ?= supplyshield
   extract-order-lines \
   extract-all \
   extract-show \
-  quality-batch
+  quality-batch \
+  reconcile-batches
 
 help:
 >@printf '%s\n' \
@@ -62,6 +63,7 @@ help:
 >  'make extract-all               Extract both PostgreSQL datasets' \
 >  'make extract-show              List raw extraction artefacts' \
 >  'make quality-batch             Verify and validate one raw batch' \
+>  'make reconcile-batches         Reconcile passed orders and order-lines batches' \
 >  'make source-psql               Open a PostgreSQL shell' \
 >  'make source-logs               Show PostgreSQL logs' \
 >  'make clean                     Remove generated artefacts'
@@ -157,6 +159,11 @@ extract-show:
 quality-batch:
 >test -n "$(ARTIFACT_PATH)" || { echo "ARTIFACT_PATH is required" >&2; exit 1; }
 >$(PYTHON) -m supplyshield.quality.cli --artifact-path "$(ARTIFACT_PATH)" --contracts-directory "$${CONTRACTS_DIRECTORY:-quality/contracts}" --output-root "$${QUALITY_OUTPUT_ROOT:-.local/quality}" $(if $(strip $(OBSERVED_AT)),--observed-at "$(OBSERVED_AT)",)
+
+reconcile-batches:
+>test -n "$(ORDERS_QUALITY_PATH)" || { echo "ORDERS_QUALITY_PATH is required" >&2; exit 1; }
+>test -n "$(ORDER_LINES_QUALITY_PATH)" || { echo "ORDER_LINES_QUALITY_PATH is required" >&2; exit 1; }
+>$(PYTHON) -m supplyshield.reconciliation.cli --orders-quality-path "$(ORDERS_QUALITY_PATH)" --order-lines-quality-path "$(ORDER_LINES_QUALITY_PATH)" --output-root "$${RECONCILIATION_OUTPUT_ROOT:-.local/reconciliation}"
 
 clean:
 >rm -rf \
