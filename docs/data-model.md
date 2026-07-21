@@ -215,6 +215,27 @@ Grain:
 
 One calendar date.
 
+Keys:
+
+- `date_key`
+- `calendar_date`
+
+Calendar attributes:
+
+- `calendar_year`
+- `calendar_quarter`
+- `calendar_month`
+- `calendar_month_name`
+- `day_of_month`
+- `iso_week`
+- `iso_weekday`
+- `day_name`
+- `is_weekend`
+
+`calendar_date` is derived only after the source timestamp has been
+normalised to UTC. Calendar labels are generated deterministically and do not
+depend on the host locale.
+
 ## Surrogate-key policy
 
 Surrogate keys are deterministic hashes during the portfolio implementation.

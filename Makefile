@@ -38,7 +38,8 @@ POSTGRES_USER ?= supplyshield
   extract-all \
   extract-show \
   quality-batch \
-  reconcile-batches
+  reconcile-batches \
+  transform-batches
 
 help:
 >@printf '%s\n' \
@@ -64,6 +65,7 @@ help:
 >  'make extract-show              List raw extraction artefacts' \
 >  'make quality-batch             Verify and validate one raw batch' \
 >  'make reconcile-batches         Reconcile passed orders and order-lines batches' \
+>  'make transform-batches         Build reconciled curated order marts' \
 >  'make source-psql               Open a PostgreSQL shell' \
 >  'make source-logs               Show PostgreSQL logs' \
 >  'make clean                     Remove generated artefacts'
@@ -164,6 +166,12 @@ reconcile-batches:
 >test -n "$(ORDERS_QUALITY_PATH)" || { echo "ORDERS_QUALITY_PATH is required" >&2; exit 1; }
 >test -n "$(ORDER_LINES_QUALITY_PATH)" || { echo "ORDER_LINES_QUALITY_PATH is required" >&2; exit 1; }
 >$(PYTHON) -m supplyshield.reconciliation.cli --orders-quality-path "$(ORDERS_QUALITY_PATH)" --order-lines-quality-path "$(ORDER_LINES_QUALITY_PATH)" --output-root "$${RECONCILIATION_OUTPUT_ROOT:-.local/reconciliation}"
+
+transform-batches:
+>test -n "$(RECONCILIATION_PATH)" || { echo "RECONCILIATION_PATH is required" >&2; exit 1; }
+>test -n "$(ORDERS_QUALITY_PATH)" || { echo "ORDERS_QUALITY_PATH is required" >&2; exit 1; }
+>test -n "$(ORDER_LINES_QUALITY_PATH)" || { echo "ORDER_LINES_QUALITY_PATH is required" >&2; exit 1; }
+>$(PYTHON) -m supplyshield.transformations.cli --reconciliation-path "$(RECONCILIATION_PATH)" --orders-quality-path "$(ORDERS_QUALITY_PATH)" --order-lines-quality-path "$(ORDER_LINES_QUALITY_PATH)" --output-root "$${CURATED_OUTPUT_ROOT:-.local/curated}"
 
 clean:
 >rm -rf \
